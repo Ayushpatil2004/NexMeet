@@ -1,0 +1,686 @@
+.homePage {
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    background-color: #f3f6fc;
+    background-image:
+        radial-gradient(at 8% 12%, rgba(89, 120, 243, 0.13) 0px, transparent 46%),
+        radial-gradient(at 92% 85%, rgba(99, 102, 241, 0.1) 0px, transparent 48%),
+        radial-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+    background-size: auto, auto, 24px 24px;
+    color: #0f172a;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Top bar */
+.homeNav {
+    height: 68px;
+    padding: 0 2rem;
+    background: rgba(255, 255, 255, 0.74);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.homeBrand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+.homeBrand img {
+    height: 32px;
+    width: auto;
+    display: block;
+    object-fit: contain;
+}
+
+.homeBrandText {
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+}
+
+.homeBrandText span {
+    color: #3b5bdb;
+}
+
+.homeNavRight {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.homeClock {
+    font-size: 0.9rem;
+    color: #64748b;
+    font-weight: 500;
+    padding-right: 0.5rem;
+    border-right: 1px solid #e2e8f0;
+}
+
+.homeNavBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #334155;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.homeNavBtn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.homeLogoutBtn {
+    border-color: #e2e8f0;
+    color: #475569;
+}
+
+.homeLogoutBtn:hover {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #dc2626;
+}
+
+/* Main workspace */
+.homeMain {
+    flex: 1;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 4rem;
+    align-items: center;
+}
+
+.homeLeft {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.homeTitle {
+    font-size: clamp(2rem, 3.6vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.028em;
+    color: #0f172a;
+    margin-bottom: 1rem;
+}
+
+.homeTitleAccent {
+    background: linear-gradient(135deg, #3b5bdb 0%, #5978f3 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.homeSubtitle {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: #475569;
+    max-width: 480px;
+    margin-bottom: 2rem;
+}
+
+/* Action bar */
+.homeActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0.75rem;
+    width: 100%;
+}
+
+.homeNewMeetingBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 48px;
+    padding: 0 1.3rem;
+    border-radius: 11px;
+    border: none;
+    background: linear-gradient(135deg, #3b5bdb 0%, #5865f2 100%);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px -6px rgba(59, 91, 219, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.homeNewMeetingBtn:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px -6px rgba(59, 91, 219, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.homeNewMeetingBtn:active {
+    transform: translateY(0);
+}
+
+.homeNewMeetingBtn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.homeJoinForm {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex: 1;
+    min-width: 260px;
+}
+
+.homeCodeInputWrap {
+    position: relative;
+    flex: 1;
+}
+
+.homeCodeIcon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+}
+
+.homeCodeInput {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px 0 42px;
+    border-radius: 11px;
+    border: 1px solid rgba(203, 213, 225, 0.9);
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #0f172a;
+    font-size: 0.95rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.homeCodeInput::placeholder {
+    color: #94a3b8;
+}
+
+.homeCodeInput:focus {
+    background: #ffffff;
+    border-color: #3b5bdb;
+    box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.14);
+}
+
+.homeCodeInput.hasError {
+    border-color: #dc2626;
+}
+
+.homeCodeInput.hasError:focus {
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.homeJoinBtn {
+    height: 48px;
+    padding: 0 1.25rem;
+    border-radius: 11px;
+    border: 1px solid rgba(203, 213, 225, 0.9);
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #3b5bdb;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.homeJoinBtn:hover:not(:disabled) {
+    background: #eef2ff;
+    border-color: #bac8ff;
+    transform: translateY(-1px);
+}
+
+.homeJoinBtn:disabled {
+    color: #94a3b8;
+    border-color: #e2e8f0;
+    cursor: default;
+}
+
+.homeErrorText {
+    margin-top: 0.65rem;
+    font-size: 0.875rem;
+    color: #dc2626;
+    font-weight: 500;
+}
+
+/* Generated room link banner */
+.homeCreatedBox {
+    margin-top: 1.15rem;
+    width: 100%;
+    padding: 0.9rem 1.05rem;
+    background: rgba(238, 242, 255, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(89, 120, 243, 0.28);
+    box-shadow: 0 8px 20px -12px rgba(59, 91, 219, 0.25);
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.homeCreatedInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.homeCreatedLabel {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.homeCreatedCode {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #0f172a;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.homeCreatedActions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.homeCopyBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 0.85rem;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.homeCopyBtn:hover {
+    background: #f1f5f9;
+}
+
+.homeStartNowBtn {
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    border: none;
+    background: #3b5bdb;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.homeStartNowBtn:hover {
+    background: #2f4bc4;
+}
+
+/* Recent meetings */
+.homeRecentSection {
+    margin-top: 2.25rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e2e8f0;
+    width: 100%;
+}
+
+.homeRecentHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+
+.homeRecentHeader h3 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.homeViewAllBtn {
+    border: none;
+    background: transparent;
+    color: #3b5bdb;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 0.2rem 0.4rem;
+    border-radius: 6px;
+}
+
+.homeViewAllBtn:hover {
+    background: #eef2ff;
+}
+
+.homeRecentList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.homeRecentItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.7rem 0.95rem;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    border-radius: 12px;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.homeRecentItem:hover {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(89, 120, 243, 0.35);
+    box-shadow: 0 6px 16px -8px rgba(15, 23, 42, 0.1);
+    transform: translateY(-1px);
+}
+
+.homeRecentMeta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.homeRecentCode {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #0f172a;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.homeRecentDate {
+    font-size: 0.82rem;
+    color: #64748b;
+}
+
+.homeRejoinBtn {
+    border: none;
+    background: transparent;
+    color: #3b5bdb;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 0.3rem 0.65rem;
+    border-radius: 6px;
+}
+
+.homeRejoinBtn:hover {
+    background: #eef2ff;
+}
+
+.homeRecentEmpty {
+    font-size: 0.88rem;
+    color: #94a3b8;
+}
+
+.homeRecentError {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: 10px;
+    background: rgba(254, 242, 242, 0.85);
+    border: 1px solid #fecaca;
+    color: #dc2626;
+    font-size: 0.88rem;
+}
+
+.homeRetryBtn {
+    border: 1px solid #fca5a5;
+    background: #ffffff;
+    color: #b91c1c;
+    font-size: 0.8rem;
+    font-weight: 600;
+    font-family: inherit;
+    padding: 0.3rem 0.7rem;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.homeRetryBtn:hover {
+    background: #fef2f2;
+}
+
+/* Right illustration stage */
+.homeRight {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.homeStageCard {
+    width: 100%;
+    max-width: 440px;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    border-radius: 22px;
+    padding: 1.5rem 1.5rem 1.75rem;
+    box-shadow:
+        0 20px 44px -18px rgba(15, 23, 42, 0.14),
+        0 2px 8px -2px rgba(59, 91, 219, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    text-align: center;
+}
+
+.homeStageVisual {
+    position: relative;
+    background: linear-gradient(145deg, #eef2ff 0%, #e4eafe 48%, #f8fafc 100%);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    border-radius: 16px;
+    padding: 2.25rem 1.75rem 1.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 1.35rem;
+}
+
+.homeStageBadge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.32rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #334155;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+.homeStageDot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3b5bdb;
+    box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.2);
+}
+
+.homeStageVisual img {
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+    display: block;
+}
+
+.homeStageTitle {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 0.35rem;
+}
+
+.homeStageDesc {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: #64748b;
+}
+
+@media (max-width: 900px) {
+    .homeMain {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+        padding: 2rem 1.25rem;
+    }
+
+    .homeClock {
+        display: none;
+    }
+}
+
+@media (max-width: 540px) {
+    .homeNav {
+        height: 60px;
+        padding: 0 0.85rem;
+    }
+
+    .homeBrand img {
+        height: 26px;
+    }
+
+    .homeBrandText {
+        font-size: 1.15rem;
+    }
+
+    .homeNavRight {
+        gap: 0.4rem;
+    }
+
+    .homeNavBtn {
+        padding: 0.42rem 0.55rem;
+    }
+
+    .homeNavBtnText {
+        display: none;
+    }
+
+    .homeMain {
+        padding: 1.5rem 1rem 2rem;
+        gap: 1.75rem;
+    }
+
+    .homeActions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .homeNewBtn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .homeJoinForm {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .homeCreatedBox {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .homeCreatedCode {
+        word-break: break-all;
+        font-size: 0.88rem;
+    }
+
+    .homeCreatedActions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .homeRecentItem {
+        flex-wrap: wrap;
+        gap: 0.55rem;
+        padding: 0.65rem 0.8rem;
+    }
+
+    .homeStageCard {
+        padding: 1.1rem 1.1rem 1.35rem;
+        border-radius: 18px;
+    }
+
+    .homeStageVisual {
+        padding: 2.2rem 1.1rem 1.15rem;
+    }
+
+    .homeStageVisual img {
+        max-width: 210px;
+    }
+}
+
+@media (max-width: 380px) {
+    .homeJoinForm {
+        flex-direction: column;
+    }
+
+    .homeJoinBtn {
+        width: 100%;
+        height: 44px;
+    }
+}
