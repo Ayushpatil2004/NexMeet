@@ -36,7 +36,8 @@ const server_url = API_SERVER_URL;
 
 var connections = {};
 const peerConfigConnections = {
-    iceServers: getIceServers()
+    iceServers: getIceServers(),
+    iceCandidatePoolSize: 10
 };
 
 const buildVideoConstraint = (deviceId) => ({
@@ -217,6 +218,9 @@ const VideoMeet = () => {
     const [sessionReplacedReason, setSessionReplacedReason] = useState("");
 
     const participantsRef = useRef({});
+    const pendingIceCandidatesRef = useRef({});
+    const remoteStreamsRef = useRef({});
+    const screenStateRef = useRef(false);
     const stageTouchStartRef = useRef(null);
     const tabIdRef = useRef(`tab-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
     const roomChannelRef = useRef(null);
@@ -295,6 +299,7 @@ const VideoMeet = () => {
     const isLoggedIn = Boolean(localStorage.getItem("token")?.trim());
     const normalizedRoomKey = (roomCode || window.location.pathname).replace(/^\/+|\/+$/g, "");
     inCallRef.current = !askForUsername && !sessionReplacedReason;
+    screenStateRef.current = screen;
 
     useEffect(() => {
         if (userData?.name) {
@@ -517,6 +522,8 @@ const VideoMeet = () => {
             }
         });
         connections = {};
+        pendingIceCandidatesRef.current = {};
+        remoteStreamsRef.current = {};
         videoRef.current = [];
 
         try {
@@ -600,17 +607,16 @@ const VideoMeet = () => {
         };
     }, [normalizedRoomKey]);
 
-    // Dynamically adjust outgoing video bitrate & pause encoding when camera is off
+    // Dynamically adjust outgoing video bitrate as participant count changes
     useEffect(() => {
         if (askForUsername || sessionReplacedReason) return;
         const peerCount = 1 + Object.keys(connections).length;
         const targetBitrate = getAdaptiveVideoBitrate(peerCount, screen);
-        const videoActive = Boolean(screen || (videoAvailable && video));
 
         Object.values(connections).forEach((pc) => {
-            applyBitrateToPeer(pc, targetBitrate, videoActive);
+            applyBitrateToPeer(pc, targetBitrate);
         });
-    }, [askForUsername, sessionReplacedReason, participants, videos, video, videoAvailable, screen]);
+    }, [askForUsername, sessionReplacedReason, participants, videos, screen]);
 
     // Real-time microphone input meter in the lobby
     useEffect(() => {
@@ -681,7 +687,7 @@ const VideoMeet = () => {
         return Object.assign(stream.getVideoTracks()[0], { enabled: false });
     };
 
-    const applyBitrateToPeer = (pc, maxBitrate, videoActive = true) => {
+    const applyBitrateToPeer = (pc, maxBitrate) => {
         if (!pc || pc.connectionState === "closed") return;
         pc.getSenders().forEach((sender) => {
             if (sender.track?.kind !== "video") return;
@@ -691,7 +697,7 @@ const VideoMeet = () => {
                     params.encodings = [{}];
                 }
                 params.encodings[0].maxBitrate = maxBitrate;
-                params.encodings[0].active = Boolean(videoActive);
+                params.encodings[0].active = true;
                 sender.setParameters(params).catch(() => {});
             } catch {
                 // Ignore browser parameter constraints before negotiation completes
@@ -723,8 +729,7 @@ const VideoMeet = () => {
 
     const pushStreamToPeers = (stream) => {
         const peerCount = 1 + Object.keys(connections).length;
-        const targetBitrate = getAdaptiveVideoBitrate(peerCount, screen);
-        const videoActive = Boolean(screen || (videoAvailable && video));
+        const targetBitrate = getAdaptiveVideoBitrate(peerCount, screenStateRef.current);
 
         for (let id in connections) {
             if (id === socketIdRef.current) continue;
@@ -732,7 +737,7 @@ const VideoMeet = () => {
             try {
                 const pc = connections[id];
                 const needsOffer = syncLocalTracksToPeer(pc, stream);
-                applyBitrateToPeer(pc, targetBitrate, videoActive);
+                applyBitrateToPeer(pc, targetBitrate);
 
                 if (needsOffer) {
                     pc.createOffer().then((description) => {
@@ -809,25 +814,55 @@ const VideoMeet = () => {
         }
     };
 
-    let gotMessageFromServer = (fromId, rawMessage) => {
-        var signal = JSON.parse(rawMessage);
+    const flushPendingIceCandidates = async (peerId, pc) => {
+        const queued = pendingIceCandidatesRef.current[peerId];
+        if (!queued || queued.length === 0 || !pc?.remoteDescription) return;
+        pendingIceCandidatesRef.current[peerId] = [];
+        for (const candidate of queued) {
+            try {
+                await pc.addIceCandidate(new RTCIceCandidate(candidate));
+            } catch (e) {
+                console.log("Buffered ICE error:", e);
+            }
+        }
+    };
 
-        if (fromId !== socketIdRef.current && connections[fromId]) {
+    let gotMessageFromServer = async (fromId, rawMessage) => {
+        const signal = JSON.parse(rawMessage);
+        const pc = connections[fromId];
+
+        if (fromId === socketIdRef.current || !pc || pc.connectionState === "closed") {
+            return;
+        }
+
+        try {
             if (signal.sdp) {
-                connections[fromId].setRemoteDescription(new RTCSessionDescription(signal.sdp)).then(() => {
-                    if (signal.sdp.type === "offer") {
-                        connections[fromId].createAnswer().then((description) => {
-                            connections[fromId].setLocalDescription(description).then(() => {
-                                socketRef.current?.emit("signal", fromId, JSON.stringify({ "sdp": connections[fromId].localDescription }));
-                            }).catch((e) => console.log(e));
-                        }).catch((e) => console.log(e));
-                    }
-                }).catch((e) => console.log(e));
+                if (signal.sdp.type === "offer" && pc.signalingState !== "stable") {
+                    await pc.setLocalDescription({ type: "rollback" }).catch(() => {});
+                }
+
+                await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
+                await flushPendingIceCandidates(fromId, pc);
+
+                if (signal.sdp.type === "offer") {
+                    const description = await pc.createAnswer();
+                    await pc.setLocalDescription(description);
+                    socketRef.current?.emit("signal", fromId, JSON.stringify({ sdp: pc.localDescription }));
+                }
             }
 
             if (signal.ice) {
-                connections[fromId].addIceCandidate(new RTCIceCandidate(signal.ice)).catch((e) => console.log(e));
+                if (pc.remoteDescription && pc.remoteDescription.type) {
+                    await pc.addIceCandidate(new RTCIceCandidate(signal.ice));
+                } else {
+                    if (!pendingIceCandidatesRef.current[fromId]) {
+                        pendingIceCandidatesRef.current[fromId] = [];
+                    }
+                    pendingIceCandidatesRef.current[fromId].push(signal.ice);
+                }
             }
+        } catch (e) {
+            console.log("Signaling error:", e);
         }
     };
 
@@ -959,6 +994,8 @@ const VideoMeet = () => {
                 }
                 delete connections[id];
             }
+            delete pendingIceCandidatesRef.current[id];
+            delete remoteStreamsRef.current[id];
 
             setVideos((prevVideos) => {
                 const updated = prevVideos.filter((v) => v.socketId !== id);
@@ -998,51 +1035,75 @@ const VideoMeet = () => {
                     return;
                 }
 
-                connections[socketListId] = new RTCPeerConnection(peerConfigConnections);
+                const pc = new RTCPeerConnection(peerConfigConnections);
+                connections[socketListId] = pc;
 
-                connections[socketListId].onicecandidate = (event) => {
+                pc.onicecandidate = (event) => {
                     if (event.candidate != null) {
                         socketRef.current?.emit("signal", socketListId, JSON.stringify({ 'ice': event.candidate }));
                     }
                 };
 
-                connections[socketListId].ontrack = (event) => {
-                    const incomingStream = event.streams?.[0] || new MediaStream([event.track]);
-                    let videoExists = videoRef.current.find((v) => v.socketId === socketListId);
-
-                    if (videoExists) {
-                        setVideos((prevVideos) => {
-                            const updatedVideos = prevVideos.map((v) =>
-                                v.socketId === socketListId ? { ...v, stream: incomingStream } : v
-                            );
-                            videoRef.current = updatedVideos;
-                            return updatedVideos;
-                        });
-                    } else {
-                        let newVideo = {
-                            socketId: socketListId,
-                            stream: incomingStream,
-                            autoPlay: true,
-                            playsinline: true
-                        };
-
-                        setVideos((prevVideos) => {
-                            const updatedVideos = [...prevVideos, newVideo];
-                            videoRef.current = updatedVideos;
-                            return updatedVideos;
-                        });
+                pc.oniceconnectionstatechange = () => {
+                    if (pc.iceConnectionState === "failed" && pc.signalingState === "stable") {
+                        pc.createOffer({ iceRestart: true })
+                            .then((description) => pc.setLocalDescription(description))
+                            .then(() => {
+                                socketRef.current?.emit("signal", socketListId, JSON.stringify({ sdp: pc.localDescription }));
+                            })
+                            .catch(() => {});
                     }
+                };
+
+                pc.ontrack = (event) => {
+                    let peerStream = remoteStreamsRef.current[socketListId];
+                    if (!peerStream) {
+                        peerStream = new MediaStream();
+                        remoteStreamsRef.current[socketListId] = peerStream;
+                    }
+
+                    const incomingTracks = event.streams?.[0]?.getTracks() || [event.track];
+                    incomingTracks.forEach((track) => {
+                        if (!track) return;
+                        peerStream.getTracks().forEach((existing) => {
+                            if (existing.kind === track.kind && existing.id !== track.id) {
+                                peerStream.removeTrack(existing);
+                            }
+                        });
+                        if (!peerStream.getTracks().some((t) => t.id === track.id)) {
+                            peerStream.addTrack(track);
+                        }
+                    });
+
+                    const refreshedStream = new MediaStream(peerStream.getTracks());
+                    setVideos((prevVideos) => {
+                        const exists = prevVideos.some((v) => v.socketId === socketListId);
+                        const updatedVideos = exists
+                            ? prevVideos.map((v) =>
+                                v.socketId === socketListId ? { ...v, stream: refreshedStream } : v
+                            )
+                            : [
+                                ...prevVideos,
+                                {
+                                    socketId: socketListId,
+                                    stream: refreshedStream,
+                                    autoPlay: true,
+                                    playsinline: true
+                                }
+                            ];
+                        videoRef.current = updatedVideos;
+                        return updatedVideos;
+                    });
                 };
 
                 if (!window.localStream) {
                     let blackSilence = (...args) => new MediaStream([black(...args), silence()]);
                     window.localStream = blackSilence();
                 }
-                syncLocalTracksToPeer(connections[socketListId], window.localStream);
+                syncLocalTracksToPeer(pc, window.localStream);
                 applyBitrateToPeer(
-                    connections[socketListId],
-                    getAdaptiveVideoBitrate(clients.length, screen),
-                    Boolean(screen || (videoAvailable && video))
+                    pc,
+                    getAdaptiveVideoBitrate(clients.length, screenStateRef.current)
                 );
             });
 
@@ -1528,9 +1589,13 @@ const VideoMeet = () => {
                     <video
                         data-socket={tile.id}
                         ref={(ref) => {
-                            if (ref && tile.stream && ref.srcObject !== tile.stream) {
-                                ref.srcObject = tile.stream;
-                                ref.play().catch(() => {});
+                            if (ref && tile.stream) {
+                                if (ref.srcObject !== tile.stream) {
+                                    ref.srcObject = tile.stream;
+                                }
+                                if (ref.paused) {
+                                    ref.play().catch(() => {});
+                                }
                             }
                         }}
                         autoPlay
