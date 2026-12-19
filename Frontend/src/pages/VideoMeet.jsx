@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '@mui/material';
 import VideocamIcon from '@mui/icons-material/Videocam';
 import VideocamOffIcon from '@mui/icons-material/VideocamOff';
@@ -179,8 +179,10 @@ const VideoMeet = () => {
     let [username, setUsername] = useState("");
 
     const { url: roomCode } = useParams();
-    const { userData } = useContext(AuthContext);
+    const location = useLocation();
+    const { userData, addToUserHistory } = useContext(AuthContext);
     let routeTo = useNavigate();
+    const historyRecordedRef = useRef(Boolean(location.state?.historyRecorded));
 
     const videoRef = useRef([]);
     let [videos, setVideos] = useState([]);
@@ -1212,6 +1214,19 @@ const VideoMeet = () => {
         if (!window.localStream) {
             let blackSilence = (...args) => new MediaStream([black(...args), silence()]);
             window.localStream = blackSilence();
+        }
+
+        if (
+            isLoggedIn &&
+            !historyRecordedRef.current &&
+            normalizedRoomKey &&
+            normalizedRoomKey.toLowerCase() !== "guest"
+        ) {
+            historyRecordedRef.current = true;
+            addToUserHistory(normalizedRoomKey).catch((err) => {
+                historyRecordedRef.current = false;
+                console.log("Failed to save meeting history:", err);
+            });
         }
 
         playJoinSound();

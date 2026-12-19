@@ -106,7 +106,7 @@ function HomeComponent() {
         setIsJoining(true);
         try {
             await addToUserHistory(code);
-            navigate(`/${code}`);
+            navigate(`/${code}`, { state: { historyRecorded: true } });
         } catch (err) {
             if (err?.response?.status === 401) {
                 handleLogout('/auth');
