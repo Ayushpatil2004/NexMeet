@@ -8,7 +8,7 @@ export const AuthContext = createContext({});
 
 const client = axios.create({
     baseURL: `${API_SERVER_URL}/api/v1/users`,
-    timeout: 15000
+    timeout: 45000
 });
 
 export const AuthProvider = ({ children }) => {
